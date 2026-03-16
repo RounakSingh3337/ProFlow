@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ProFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --border: #2a2a3d;
+      --accent: #7c6bff;
+      --accent2: #ff6b9d;
+      --accent3: #6bffce;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --danger: #ff4d6d;
+      --success: #4dffb4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 380px;
+      min-height: 520px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    .header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -20px; left: -20px;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(124,107,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: white;
+      letter-spacing: -1px;
+    }
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+    .logo-text span { color: var(--accent); }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      padding: 10px 20px 0;
+      gap: 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      flex: 1;
+      padding: 8px 4px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab-icon { font-size: 13px; }
+
+    /* PANELS */
+    .panel { display: none; padding: 16px 20px; }
+    .panel.active { display: block; }
+
+    /* BLOCKER */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .block-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .block-toggle-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toggle {
+      width: 40px; height: 22px;
+      background: var(--surface2);
+      border-radius: 11px;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: background 0.25s;
+    }
+    .toggle.on { background: var(--accent); border-color: var(--accent); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.25s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .toggle.on::after { transform: translateX(18px); }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .input-field {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .input-field::placeholder { color: var(--muted); }
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+    .btn-danger { background: var(--danger); }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .blocked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .blocked-list::-webkit-scrollbar { width: 4px; }
+    .blocked-list::-webkit-scrollbar-track { background: transparent; }
+    .blocked-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .blocked-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      animation: slideIn 0.2s ease;
+    }
+    .blocked-domain { color: var(--accent3); font-size: 12px; }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      transition: color 0.2s;
+      padding: 0 2px;
+    }
+    .remove-btn:hover { color: var(--danger); }
+
+    /* TABS SAVER */
+    .tabs-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .saved-tab-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      animation: slideIn 0.2s ease;
+    }
+    .saved-tab-item:hover { border-color: var(--accent); background: var(--surface2); }
+    .tab-favicon {
+      width: 16px; height: 16px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .tab-info { flex: 1; min-width: 0; }
+    .tab-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab-url { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tabs-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-outline {
+      flex: 1;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* NOTES */
+    .notes-area {
+      width: 100%;
+      min-height: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 10px;
+    }
+    .notes-area:focus { border-color: var(--accent); }
+    .notes-area::placeholder { color: var(--muted); }
+
+    .notes-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .copy-status {
+      font-size: 11px;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .copy-status.show { opacity: 1; }
+
+    /* CUSTOMIZE */
+    .customize-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .customize-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .customize-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .customize-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .color-swatch-row {
+      display: flex;
+      gap: 6px;
+    }
+    .color-swatch {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .color-swatch:hover { transform: scale(1.2); }
+    .color-swatch.selected { border-color: white; }
+
+    .font-size-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      width: 26px; height: 26px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .font-size-val { font-size: 12px; min-width: 30px; text-align: center; }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 28px; margin-bottom: 8px; }
+    .empty-text { font-size: 11px; line-height: 1.6; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">PF</div>
+    <div class="logo-text">Pro<span>Flow</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('blocker')">
+    <span class="tab-icon">🚫</span> Block
+  </button>
+  <button class="tab" onclick="switchTab('tabs')">
+    <span class="tab-icon">📑</span> Tabs
+  </button>
+  <button class="tab" onclick="switchTab('notes')">
+    <span class="tab-icon">📝</span> Notes
+  </button>
+  <button class="tab" onclick="switchTab('customize')">
+    <span class="tab-icon">🎨</span> Style
+  </button>
+</div>
+
+<!-- BLOCKER PANEL -->
+<div class="panel active" id="panel-blocker">
+  <div class="block-toggle">
+    <div>
+      <div class="block-toggle-label">Distraction Blocker</div>
+    </div>
+    <div class="toggle" id="blockerToggle" onclick="toggleBlocker()"></div>
+  </div>
+
+  <div class="section-title">Blocked Sites</div>
+  <div class="input-row">
+    <input class="input-field" id="blockInput" placeholder="e.g. twitter.com" onkeydown="if(event.key==='Enter') addBlockedSite()" />
+    <button class="btn" onclick="addBlockedSite()">Add</button>
+  </div>
+  <div class="blocked-list" id="blockedList"></div>
+</div>
+
+<!-- TABS PANEL -->
+<div class="panel" id="panel-tabs">
+  <div class="tabs-actions">
+    <button class="btn-outline" onclick="saveCurrentTab()">💾 Save Current Tab</button>
+    <button class="btn-outline" onclick="saveAllTabs()">📚 Save All Tabs</button>
+  </div>
+  <div class="section-title">Saved Tabs</div>
+  <div class="tabs-grid" id="savedTabsList"></div>
+</div>
+
+<!-- NOTES PANEL -->
+<div class="panel" id="panel-notes">
+  <div class="section-title">Quick Notes</div>
+  <textarea class="notes-area" id="notesArea" placeholder="Start typing your notes here...&#10;&#10;Auto-saved as you type."></textarea>
+  <div class="notes-actions">
+    <button class="btn" onclick="copyNotes()">Copy</button>
+    <button class="btn btn-danger btn-sm" onclick="clearNotes()">Clear</button>
+    <span class="copy-status" id="copyStatus">✓ Copied!</span>
+  </div>
+</div>
+
+<!-- CUSTOMIZE PANEL -->
+<div class="panel" id="panel-customize">
+  <div class="customize-grid">
+
+    <div class="customize-item">
+      <div>
+        <div class="customize-label">Dark Mode</div>
+        <div class="customize-sub">Force dark theme on all pages</div>
+      </div>
+      <div class="toggle" id="darkToggle" onclick="toggleCustomize('darkMode')"></div>
+    </div>
+
+    <div class="customize-item">
+      <div>
+        <div class="customize-label">Hide Ads</div>
+        <div class="customize-sub">Remove ad elements on page</div>
+      </div>
+      <div class="toggle" id="adsToggle" onclick="toggleCustomize('hideAds')"></div>
+    </div>
+
+    <div class="customize-item">
+      <div>
+        <div class="customize-label">Reading Mode</div>
+        <div class="customize-sub">Simplify page for reading</div>
+      </div>
+      <div class="toggle" id="readingToggle" onclick="toggleCustomize('readingMode')"></div>
+    </div>
+
+    <div class="customize-item">
+      <div>
+        <div class="customize-label">Font Size</div>
+        <div class="customize-sub">Adjust page text size</div>
+      </div>
+      <div class="font-size-ctrl">
+        <button class="ctrl-btn" onclick="changeFontSize(-1)">−</button>
+        <span class="font-size-val" id="fontSizeVal">100%</span>
+        <button class="ctrl-btn" onclick="changeFontSize(1)">+</button>
+      </div>
+    </div>
+
+    <div class="customize-item" style="flex-direction:column; align-items:flex-start; gap:10px;">
+      <div>
+        <div class="customize-label">Accent Color</div>
+        <div class="customize-sub">Highlight color for UI elements</div>
+      </div>
+      <div class="color-swatch-row" id="swatchRow">
+        <div class="color-swatch selected" style="background:#7c6bff" data-color="#7c6bff" onclick="selectAccent(this)"></div>
+        <div class="color-swatch" style="background:#ff6b9d" data-color="#ff6b9d" onclick="selectAccent(this)"></div>
+        <div class="color-swatch" style="background:#6bffce" data-color="#6bffce" onclick="selectAccent(this)"></div>
+        <div class="color-swatch" style="background:#ffd166" data-color="#ffd166" onclick="selectAccent(this)"></div>
+        <div class="color-swatch" style="background:#06d6a0" data-color="#06d6a0" onclick="selectAccent(this)"></div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="applyCustomizations()" style="width:100%; margin-top:4px;">
+      ⚡ Apply to Current Page
+    </button>
+
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
